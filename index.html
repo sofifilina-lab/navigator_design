@@ -876,6 +876,53 @@ mark{background:#fff0a7;color:var(--ink);border-radius:3px}
   .diag-steps{gap:8px}
 }
 
+/* Телефон. Высоту каждой карточки определяет текст, прокруткой управляет #main. */
+@media(max-width:699px), (max-width:999px) and (pointer:coarse){
+  #formatOptions,#skillsOptions{
+    --vertical-list:1;display:flex;flex-direction:column;flex:none;
+    max-height:none;gap:14px;touch-action:pan-y pinch-zoom
+  }
+  :is(#formatOptions,#skillsOptions) .poster{
+    container-type:inline-size;display:flex;flex:none;align-items:stretch;
+    min-height:192px;scroll-margin-block:10px 82px;
+    --side:clamp(54px,20vw,86px)
+  }
+  :is(#formatOptions,#skillsOptions) .poster .poster-body{
+    position:relative;inset:auto;width:calc(100% - var(--side));min-width:0;
+    padding:clamp(12px,4cqw,18px);gap:10px
+  }
+  :is(#formatOptions,#skillsOptions) .poster .poster-band{width:var(--side)}
+  :is(#formatOptions,#skillsOptions) .poster .poster-word{top:calc(50% + 15px)}
+  #formatOptions .poster .poster-title{max-width:10em}
+  :is(#formatOptions,#skillsOptions) .poster.selected:after{right:calc(var(--side)/2 - 13px)}
+  :is(#formatOptions,#skillsOptions) .poster .poster-body>*{
+    -webkit-hyphens:none;hyphens:none;word-break:normal;overflow-wrap:normal;
+    white-space:normal
+  }
+  :is(#formatOptions,#skillsOptions) .poster .poster-title{
+    font-size:clamp(19px,6.35cqw,24px);line-height:1.16;text-wrap:balance
+  }
+  :is(#formatOptions,#skillsOptions) .poster .poster-desc{
+    font-size:clamp(16px,5.05cqw,19px);line-height:1.34;text-wrap:pretty
+  }
+  :is(#formatOptions,#skillsOptions) .poster .poster-meta,
+  #formatOptions .poster-meta b{font-size:clamp(14px,4.2cqw,16px);line-height:1.24}
+  #formatOptions .query-card{min-height:218px;flex:none}
+  .diag-poster .poster-title,.refine-poster h1,.refine-poster .poster-desc{
+    -webkit-hyphens:none;hyphens:none;word-break:normal
+  }
+  #main:has(#skillsOptions){padding-bottom:0;scroll-padding-bottom:72px}
+  #main .screen:has(#skillsOptions)>.actions{
+    position:sticky;bottom:0;z-index:5;flex-wrap:wrap;justify-content:space-between;
+    margin:10px -10px 0;padding:10px 10px max(10px,env(safe-area-inset-bottom));
+    background:#2e0649;box-shadow:0 -4px 14px #24033a40
+  }
+  #skillsOptions + .actions .btn-primary{order:initial;flex:0 1 60%;min-height:46px}
+  #skillsOptionsError{flex-basis:100%}
+}
+@media(max-width:699px){
+  .refine-poster{min-height:clamp(120px,34vw,146px)}
+}
 </style>
 </head>
 <body>
@@ -2759,6 +2806,7 @@ render();
 (function () {
   const FIT_LISTS = '#skillsOptions, #refinementOptions';
   const SWIPE_LISTS = FIT_LISTS;
+  const verticalList = list => getComputedStyle(list).getPropertyValue('--vertical-list').trim() === '1';
 
   function mainEl() { return document.getElementById('main'); }
   function listItems(list) { return [...list.children].filter(el => !el.classList.contains('pager')); }
@@ -2870,7 +2918,7 @@ render();
     lists.forEach(list => {
       const previous = list._fit?.page || 0;
       reset(list);
-      if (list.offsetParent === null) return;
+      if (list.offsetParent === null || verticalList(list)) return;
       if (list.id === 'skillsOptions') {
         const cols = innerWidth >= 1000 ? 4 : innerWidth >= 700 ? 2 : 1;
         if(list.clientHeight / Math.ceil(list.children.length / cols) < 184) paginate(list);
@@ -2884,10 +2932,20 @@ render();
   function fitPosterTexts() {
     // Одинаковая типографика в ряду. Оставляем запас для нижних выносных элементов.
     for(const id of ['formatOptions','skillsOptions']) {
+      const list = document.getElementById(id);
+      if (!list) continue;
+      const vertical = verticalList(list);
       const bodies = [...document.querySelectorAll('#'+id+' .poster:not([hidden]) .poster-body')];
       const titles = bodies.map(b=>b.querySelector('.poster-title'));
       const descs = bodies.map(b=>b.querySelector('.poster-desc'));
       if (!bodies.length) continue;
+      // На телефоне убираем мягкие переносы и неразрывные пробелы из описаний.
+      // При изменении ширины возвращаем исходный вариант для сетки.
+      for (const el of descs) {
+        el._gridText ??= el.textContent;
+        const text = vertical ? el._gridText.replace(/\u00ad/g,'').replace(/\u00a0/g,' ') : el._gridText;
+        if (el.textContent !== text) el.textContent = text;
+      }
       for (const el of [...titles,...descs]) el.style.fontSize='';
       let title = parseFloat(getComputedStyle(titles[0]).fontSize);
       let desc = parseFloat(getComputedStyle(descs[0]).fontSize);
