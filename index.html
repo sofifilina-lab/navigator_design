@@ -123,14 +123,14 @@ label.invalid .field-hint{display:block}
 
 /* ---------- Афиша ---------- */
 .poster{
-  --band:var(--purple);--accent:var(--purple);--word:#fff;--len:7;
+  --band-width:36%;--band:var(--purple);--accent:var(--purple);--word:#fff;--len:7;
   position:relative;display:block;overflow:hidden;padding:0!important;border-radius:var(--radius);
   background:#fff;color:var(--ink);text-align:left;container-type:size;min-height:var(--poster-min,170px);
   box-shadow:0 22px 44px -26px rgba(0,0,0,.7);
 }
 .poster::after{top:14px;right:14px;margin:0;width:34px;height:34px;z-index:3;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 2px var(--word,#fff)}
 .poster.selected::after{background:var(--yellow) var(--check) center/60% no-repeat;box-shadow:0 0 0 3px rgba(53,4,81,.25)}
-.poster-band{position:absolute;top:0;right:0;bottom:0;width:36%;background:var(--band);overflow:hidden}
+.poster-band{position:absolute;top:0;right:0;bottom:0;width:var(--band-width);overflow:hidden}
 .poster-word{position:absolute;right:4%;bottom:4cqh;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-weight:700;line-height:.8;letter-spacing:-.03em;color:var(--word);font-size:min(calc(120cqh / var(--len)), 30cqw)}
 .poster-body{position:absolute;top:0;bottom:0;left:0;right:calc(36% + min(13cqh,10cqw) - 6px);padding:clamp(14px,6cqh,26px) clamp(14px,4.5cqw,24px);display:flex;flex-direction:column;gap:6px;z-index:1}
 .poster-title{display:block;font-size:min(clamp(14px,6cqw,26px), calc(46cqw / (var(--tlen, 8) * 0.74)));font-weight:700;line-height:1.04;letter-spacing:-.01em;text-transform:uppercase;color:var(--accent);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
@@ -172,7 +172,11 @@ label.invalid .field-hint{display:block}
 /* Обложка */
 .cover-screen{justify-content:center;height:100%}
 .cover-poster{position:relative;flex:none;height:min(640px,100%);min-height:0;border-radius:30px;overflow:hidden;background:#fff;color:var(--ink);container-type:size;box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
-.cover-poster .poster-band{width:38%}
+.cover-poster{--band-width:38%}
+/* Оба цвета рисуются одним фоном, чтобы на скруглениях не проступал белый край. */
+.cover-poster,.poster,#tabContent .card-inner{
+  background:linear-gradient(to left,var(--band) var(--band-width),var(--paper,#fff) var(--band-width));
+}
 .cover-poster .poster-word{font-size:min(calc(118cqh / 9), 28cqw)}
 .cover-body{position:absolute;inset:0 calc(38% + 70px) 0 0;padding:clamp(24px,7cqh,56px) clamp(22px,5cqw,56px);display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2.4cqh,18px);z-index:1}
 .cover-body h1{color:var(--purple);text-transform:uppercase;font-size:clamp(30px,7.4cqw,76px);letter-spacing:-.03em;margin:0}
@@ -230,11 +234,11 @@ label.invalid .field-hint{display:block}
 .program-yellow{--band:#F4DA40;--accent:#350451;--word:#350451}
 
 #tabContent .card{position:relative;border:none;background:transparent;border-radius:var(--radius);padding:0;min-width:0;min-height:150px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-#tabContent .card-inner{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;gap:8px;padding:18px 86px 18px 20px;border-radius:var(--radius);background:#fff;color:var(--ink);overflow:hidden;cursor:pointer;box-shadow:0 22px 44px -26px rgba(0,0,0,.7);transition:transform .35s cubic-bezier(.2,.7,.3,1),opacity .35s ease,box-shadow .25s ease;will-change:transform}
+#tabContent .card-inner{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;gap:8px;padding:18px 86px 18px 20px;border-radius:var(--radius);color:var(--ink);overflow:hidden;cursor:pointer;box-shadow:0 22px 44px -26px rgba(0,0,0,.7);transition:transform .35s cubic-bezier(.2,.7,.3,1),opacity .35s ease,box-shadow .25s ease;will-change:transform}
 #tabContent .card.dragging .card-inner{transition:none}
 #tabContent .card.fly-right .card-inner{transform:translateX(120vw) rotate(20deg)!important;opacity:0}
 #tabContent .card.fly-left .card-inner{transform:translateX(-120vw) rotate(-20deg)!important;opacity:0}
-.card-band{position:absolute;top:0;right:0;bottom:0;width:66px;background:var(--band);overflow:hidden;pointer-events:none}
+.card-band{position:absolute;top:0;right:0;bottom:0;width:var(--band-width);overflow:hidden;pointer-events:none}
 .card-band span{position:absolute;right:8px;bottom:12px;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:30px;font-weight:700;line-height:.85;letter-spacing:-.02em;text-transform:uppercase;color:var(--word)}
 .card-tags{display:flex;flex-wrap:wrap;gap:6px}
 .card-open{display:block;width:100%;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;text-align:left;letter-spacing:inherit;line-height:inherit;cursor:pointer;border-radius:6px}
@@ -249,11 +253,11 @@ label.invalid .field-hint{display:block}
 /* Выбор на карточке: рамка рисуется внутри карточки (углы не срезаются), фон — прозрачная заливка.
    «Интересно» — зелёный, «Подумать» — оранжевый. */
 #tabContent .card-inner::before{content:"";position:absolute;inset:0;border-radius:inherit;border:3px solid transparent;pointer-events:none;z-index:2;transition:border-color .2s ease}
-#tabContent .card.liked .card-inner{background:linear-gradient(rgba(46,158,110,.14),rgba(46,158,110,.14)),#fff}
+#tabContent .card.liked .card-inner{--paper:#e2f1eb}
 #tabContent .card.liked .card-inner::before{border-color:#2E9E6E}
 #tabContent .card.liked .btn-like{background:#1F7A50;color:#fff}
 #tabContent .card.liked .btn-like::before{content:"✓ "}
-#tabContent .card.archived .card-inner{background:linear-gradient(rgba(255,158,27,.16),rgba(255,158,27,.16)),#fff}
+#tabContent .card.archived .card-inner{--paper:#ffefdb}
 #tabContent .card.archived .card-inner::before{border-color:var(--orange)}
 #tabContent .card.archived .btn-archive{background:var(--orange);color:var(--ink)}
 #tabContent .card.archived .btn-archive::before{content:"✓ "}
@@ -422,7 +426,7 @@ label.invalid .field-hint{display:block}
   .refine-poster{--poster-min:116px;height:118px;container-type:size}
   .refine-poster .poster-badge,.refine-poster .poster-desc{display:none}
   .refine-poster .poster-body{right:30%;justify-content:center;gap:2px;padding:14px 16px}
-  .refine-poster .poster-band{width:30%}
+  .refine-poster{--band-width:30%}
   .refine-poster .poster-word{font-size:min(calc(120cqh / var(--len)),26cqw)}
   .refine-poster h1{font-size:min(26px, calc(60cqw / (var(--tlen, 8) * 0.74)))}
   .btn-ghost{font-size:13px;padding:0 6px;min-height:40px}
@@ -445,10 +449,10 @@ label.invalid .field-hint{display:block}
   .tab{min-height:40px;padding:0 14px;font-size:14px}
   #tabContent .card{min-height:170px}
   #tabContent .card-inner{padding:16px 74px 16px 16px}
-  .card-band{width:56px}
+  
   .card-band span{font-size:26px}
   .cover-poster{min-height:0;max-height:none}
-  .cover-poster .poster-band{width:30%}
+  .cover-poster{--band-width:30%}
   .cover-body{inset:0 30% 0 0;padding:24px 20px;justify-content:flex-end}
   .cover-body h1{font-size:clamp(26px,10cqw,40px)}
   .cover-body p{font-size:14px}
@@ -560,7 +564,7 @@ label.invalid .field-hint{display:block}
 #formatOptions{grid-auto-rows:clamp(300px,48vh,430px)!important}
 #skillsOptions{grid-auto-rows:230px!important}
 #skillsOptions .poster .poster-body,#formatOptions .poster .poster-body{right:23%;padding:16px}
-#skillsOptions .poster .poster-band,#formatOptions .poster .poster-band{width:23%}
+
 #formatOptions .poster-word,#skillsOptions .poster-word{font-size:min(15cqw,calc((100cqh - 60px) / (var(--len)*.8)))}
 #formatOptions .poster .poster-title,#skillsOptions .poster .poster-title{font-size:clamp(14px,5.7cqw,20px);line-height:1.16;text-transform:none;letter-spacing:0}
 #formatOptions .poster .poster-desc,#skillsOptions .poster .poster-desc{font-size:clamp(14px,5cqw,17px)}
@@ -572,7 +576,7 @@ label.invalid .field-hint{display:block}
 #tabContent .cards .card{min-width:0;max-width:none}
 #tabContent .card-inner{padding:20px 55px 20px 20px}
 #tabContent .card-inner::after{display:none}
-#tabContent .card-band{width:38px}
+#tabContent .card-inner{--band-width:38px}
 #tabContent .card-band span{font-size:21px}
 #tabContent .card-refinement{display:block}
 .more-info{display:block;font-weight:700;font-size:15px;color:var(--purple);margin:4px 0 8px;text-decoration:underline;text-underline-offset:3px}
@@ -607,7 +611,7 @@ mark{background:#fff0a7;color:var(--ink);border-radius:3px}
   #formatOptions{grid-auto-rows:248px!important}
   .cover-poster{min-height:530px;max-height:590px}
   .cover-body{padding:20px 14px;inset:0 21% 0 0;gap:10px}
-  .cover-poster .poster-band{width:21%}
+  .cover-poster{--band-width:21%}
   .cover-poster .poster-word{font-size:min(16cqw,12cqh)}
   .cover-body h1,.cover-body h1 span{font-size:clamp(24px,9vw,54px)}
   .cover-poster .poster-badge{top:16%;width:min(24cqh,36cqw);left:40%}
@@ -652,7 +656,7 @@ mark{background:#fff0a7;color:var(--ink);border-radius:3px}
   .cover-body p{font-size:13px}
   .final-tile{font-size:12px}
   #tabContent .card-inner{padding:16px 32px 16px 14px}
-  #tabContent .card-band{width:22px}
+  #tabContent .card-inner{--band-width:22px}
   #tabContent .card-band span{font-size:15px;right:4px}
 }
 
@@ -699,16 +703,16 @@ mark{background:#fff0a7;color:var(--ink);border-radius:3px}
 #formatOptions,#skillsOptions{gap:clamp(10px,1.15vw,18px);flex:1;min-height:0;margin:0;grid-auto-rows:minmax(0,1fr)!important}
 #formatOptions{max-height:560px}
 #skillsOptions{max-height:650px}
-#formatOptions .poster,#skillsOptions .poster{min-height:0;--poster-min:0}
-#formatOptions .poster .poster-body,#skillsOptions .poster .poster-body{right:25%;padding:clamp(12px,5.5cqw,24px) clamp(10px,4.5cqw,20px);gap:clamp(6px,3cqh,16px)}
-#skillsOptions .poster .poster-band,#formatOptions .poster .poster-band{width:25%}
+#formatOptions .poster,#skillsOptions .poster{min-height:0;--poster-min:0;--band-width:25%}
+#formatOptions .poster .poster-body,#skillsOptions .poster .poster-body{right:var(--band-width);padding:clamp(12px,5.5cqw,24px) clamp(10px,4.5cqw,20px);gap:clamp(6px,3cqh,16px)}
+
 #formatOptions .poster .poster-title{font-size:clamp(20px,7.7cqw,29px);line-height:1.12}
 #skillsOptions .poster .poster-title{font-size:clamp(18px,6.6cqw,25px);line-height:1.14}
 #formatOptions .poster .poster-desc{font-size:clamp(17px,6.5cqw,23px);line-height:1.32}
 #skillsOptions .poster .poster-desc{font-size:clamp(16px,5.9cqw,21px);line-height:1.28;margin:0}
 #formatOptions .poster .poster-body>*,#skillsOptions .poster .poster-body>*{flex-shrink:0;overflow-wrap:anywhere}
 #formatOptions .poster .poster-meta,#skillsOptions .poster .poster-meta{font-size:clamp(13px,5cqw,18px);line-height:1.2;padding:0}
-#formatOptions .poster.selected:after,#skillsOptions .poster.selected:after{width:26px;height:26px;top:10px;right:calc(12.5% - 13px)}
+#formatOptions .poster.selected:after,#skillsOptions .poster.selected:after{width:26px;height:26px;top:10px;right:calc(var(--band-width)/2 - 13px)}
 #main .screen:has(#formatOptions)>.actions,#main .screen:has(#skillsOptions)>.actions{margin-top:0;flex-shrink:0;padding-top:clamp(10px,2vh,20px)}
 .query-card{min-height:0;display:flex;flex-direction:column;gap:14px;padding:clamp(14px,1.5vw,25px);border-radius:var(--radius);background:#fff5e4;border-top:8px solid var(--orange);color:var(--ink)}
 .query-card label{margin:0;color:#894300;font-size:clamp(20px,1.7vw,28px);font-weight:700;line-height:1.12}
@@ -717,7 +721,7 @@ mark{background:#fff0a7;color:var(--ink);border-radius:3px}
 
 
 .query-card textarea:focus-visible{outline-color:var(--purple)!important}
-.refine-poster .poster-band{width:27%}
+.refine-poster{--band-width:27%}
 .refine-poster .poster-body{right:27%;padding:6cqw;justify-content:center;gap:16px}
 .refine-poster .poster-badge,.refine-poster .poster-ghost{display:none}
 .refine-poster h1{font-size:clamp(19px,7.3cqw,33px);line-height:1.12;text-transform:none;overflow-wrap:anywhere}
@@ -823,7 +827,7 @@ mark{background:#fff0a7;color:var(--ink);border-radius:3px}
 .refine-poster .poster-desc{overflow-wrap:anywhere;hyphens:auto}
 @media(min-width:700px) and (max-width:999px){
   .refine-poster .poster-body{padding:4cqw;right:24%}
-  .refine-poster .poster-band{width:24%}
+  .refine-poster{--band-width:24%}
 }
 /* Надписи на первых двух экранах выровнены по нижнему правому краю. */
 .cover-poster .poster-band .poster-word,.diag-poster .poster-band .poster-word{
@@ -845,7 +849,7 @@ mark{background:#fff0a7;color:var(--ink);border-radius:3px}
   .diag-form h1{margin-bottom:14px}
   .diag-poster{display:block;height:clamp(300px,42dvh,370px);min-height:300px}
   .diag-poster .poster-body{right:22%;padding:14px;justify-content:center;gap:16px}
-  .diag-poster .poster-band{width:22%}
+  .diag-poster{--band-width:22%}
   .diag-poster .poster-title{font-size:21px}
   .diag-steps{gap:12px}
   .diag-steps span{font-size:15px;gap:5px}
@@ -885,16 +889,16 @@ mark{background:#fff0a7;color:var(--ink);border-radius:3px}
   :is(#formatOptions,#skillsOptions) .poster{
     container-type:inline-size;display:flex;flex:none;align-items:stretch;
     min-height:192px;scroll-margin-block:10px 82px;
-    --side:clamp(54px,20vw,86px)
+    --band-width:clamp(54px,20vw,86px)
   }
   :is(#formatOptions,#skillsOptions) .poster .poster-body{
-    position:relative;inset:auto;width:calc(100% - var(--side));min-width:0;
+    position:relative;inset:auto;width:calc(100% - var(--band-width));min-width:0;
     padding:clamp(12px,4cqw,18px);gap:10px
   }
-  :is(#formatOptions,#skillsOptions) .poster .poster-band{width:var(--side)}
+  
   :is(#formatOptions,#skillsOptions) .poster .poster-word{top:calc(50% + 15px)}
   #formatOptions .poster .poster-title{max-width:10em}
-  :is(#formatOptions,#skillsOptions) .poster.selected:after{right:calc(var(--side)/2 - 13px)}
+  :is(#formatOptions,#skillsOptions) .poster.selected:after{right:calc(var(--band-width)/2 - 13px)}
   :is(#formatOptions,#skillsOptions) .poster .poster-body>*{
     -webkit-hyphens:none;hyphens:none;word-break:normal;overflow-wrap:normal;
     white-space:normal
